@@ -8,7 +8,7 @@ type AuditDetails = Record<string, unknown>
 type RelocationAuditKind = 'moved' | 'restored' | 'previewed' | 'skipped' | 'failed'
 
 export class AuditLogger {
-    private constructor(readonly path: string) {}
+    private constructor(readonly path: string) { }
 
     static async create(logDirectory: string): Promise<AuditLogger> {
         const resolvedDirectory = resolve(logDirectory)
@@ -110,8 +110,8 @@ export class AuditLogger {
         })
     }
 
-    async recordRelocation(kind: RelocationAuditKind, details: AuditDetails): Promise<void> {
-        await this.write(`relocation-${kind}`, details)
+    async recordStartupChanges(messages: readonly string[], failures: number, dryRun: boolean): Promise<void> {
+        await this.write('startup-changes', { dryRun, messages, failures })
     }
 
     async recordStartupEnforcement(messages: readonly string[], failures: number): Promise<void> {
