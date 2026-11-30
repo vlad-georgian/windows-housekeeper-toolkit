@@ -133,20 +133,21 @@ describe('links inside a verified tree', () => {
         let swapBlocked = false
         let swapped = false
 
-        const failure = await rejection(
-            removeFilesystemCandidate(candidate, {
-                onRemoved: async (entry) => {
-                    if (swapped || swapBlocked || !entry.path.endsWith('one')) return
-                    const modules = join(sandbox.root, release, 'node_modules')
-                    try {
-                        await rename(modules, join(sandbox.root, release, 'moved'))
-                        await rename(join(sandbox.root, 'Users', 'test', 'impostor'), modules)
-                        swapped = true
-                    } catch {
-                        swapBlocked = true
-                    }
+        const failure = await removeFilesystemCandidate(candidate, {
+            onRemoved: async (entry) => {
+                if (swapped || swapBlocked || !entry.path.endsWith('one')) return
+                const modules = join(sandbox.root, release, 'node_modules')
+                try {
+                    await rename(modules, join(sandbox.root, release, 'moved'))
+                    await rename(join(sandbox.root, 'Users', 'test', 'impostor'), modules)
+                    swapped = true
+                } catch {
+                    swapBlocked = true
                 }
-            })
+            }
+        }).then(
+            () => null,
+            (error: unknown) => error
         )
 
         // Windows refuses to rename a directory while the walk holds it open. If it ever did not, removal must still stop.
